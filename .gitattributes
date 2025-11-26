@@ -1,0 +1,7 @@
+# Keep SQL, shell scripts, Dockerfiles, etc. with LF on all platforms
+*.sql       text eol=lf
+*.sql       diff
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
