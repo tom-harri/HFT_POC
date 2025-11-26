@@ -1,0 +1,8 @@
+services:
+  questdb:
+    image: questdb/questdb:latest
+    ports: [9000:9000, 9009:9009]
+  grafana:
+    image: grafana/grafana:latest
+    ports: [3000:3000]
+    depends_on: [questdb]

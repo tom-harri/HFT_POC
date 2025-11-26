@@ -1,0 +1,103 @@
+# === Python / Virtual environments ===
+# Your local venv (you’re using venv folder at project root)
+.env
+venv/
+.env_venv/          
+env/
+ENV/
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+.hypothesis/
+
+# === IDE / Editor junk ===
+.idea/              
+.vscode/            
+*.sublime-*
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.tmproj
+*.esproj
+*.code-workspace
+
+# === OS / temp files ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Logs & runtime data ===
+*.log
+logs/
+*.pid
+*.seed
+*.prof
+*.lock
+
+# === Local config / secrets (very important for HFT!) ===
+# Any file that contains API keys, passwords, private keys, etc.
+config/*.local.*
+config/*_local.*
+config/secrets/
+config/*.yaml
+config/*.yml
+config/*.json
+*.env               
+.env.local
+.env.*.local
+.env.production
+*.pem
+*.key
+*.crt
+
+# === Docker ===
+docker/.env
+docker-compose.override.yml
+
+# === Grafana (provisioning is usually checked in, but volumes/data not) ===
+grafana/data/
+grafana/volumes/
+grafana/*.log
+
+# === Build / dist / packaging ===
+build/
+dist/
+*.egg
+*.egg-info/
+.eggs/
+.installed.cfg
+pip-delete-this-directory.txt
+pip-wheel-metadata/
+
+# === Jupyter / IPython ===
+.ipynb_checkpoints
+*.ipynb_checkpoints
+
+# === Testing artifacts ===
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+pytestdebug.log
+
+# === Miscellaneous ===
+*.bak
+*.tmp
+*.swp
+*~
+.#*
