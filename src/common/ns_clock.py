@@ -1,9 +1,11 @@
-import ctypes
-libc = ctypes.CDLL('libc.so.6')
-CLOCK_MONOTONIC_RAW = 4
-class timespec(ctypes.Structure):
-    _fields_ = [('tv_sec', ctypes.c_long), ('tv_nsec', ctypes.c_long)]
-def ns_now():
-    ts = timespec()
-    libc.clock_gettime(CLOCK_MONOTONIC_RAW, ctypes.byref(ts))
-    return ts.tv_sec * 1000000000 + ts.tv_nsec
+﻿import time
+from typing import Callable
+
+if hasattr(time, "perf_counter_ns"):
+    ns_now: Callable[[], int] = time.perf_counter_ns
+elif hasattr(time, "time_ns"):
+    ns_now = time.time_ns
+else:
+    ns_now = lambda: int(time.perf_counter() * 1_000_000_000)
+
+__all__ = ["ns_now"]

@@ -1,23 +1,12 @@
 # src/bus/redis.py
-import redis
-import msgpack
+import redis.asyncio as redis
 
-# Connect to your Docker Redis 
-r = redis.Redis(host='localhost', port=6379, db=0, decode_responses=False)
+# Global Redis client — used by gateway, book_builder, strategies, etc.
+rclient = redis.Redis(
+    host="localhost",
+    port=6379,
+    db=0,
+    decode_responses=False,   # we use msgspec/msgpack → keep as bytes
+)
 
-def publish(channel: str, data: dict | list | bytes):
-    """
-    Publish data to Redis.
-    Automatically msgpack-serializes dicts/lists.
-    """
-    if not isinstance(data, bytes):
-        data = msgpack.packb(data, use_bin_type=True)
-    r.publish(channel, data)
-
-# Optional: for debugging
-def ping():
-    try:
-        r.ping()
-        print("[Redis] Connected and ready")
-    except:
-        print("[Redis] NOT CONNECTED — is Docker Redis running?")
+__all__ = ["rclient"]
