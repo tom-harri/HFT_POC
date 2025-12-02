@@ -1,6 +1,3 @@
-# Elite Crypto HFT Engine — 2025 Institutional Grade
-
-**You are running the exact same stack as top Hyperliquid, Binance, and Bybit market-making desks — on a laptop.**
 
 - True nanosecond timing (`CLOCK_MONOTONIC_RAW`)
 - QuestDB + Grafana with nanosecond tick-to-trade logging

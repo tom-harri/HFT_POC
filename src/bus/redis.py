@@ -2,7 +2,7 @@
 import redis
 import msgpack
 
-# Connect to your Docker Redis (running on 127.0.0.1:6379)
+# Connect to your Docker Redis 
 r = redis.Redis(host='localhost', port=6379, db=0, decode_responses=False)
 
 def publish(channel: str, data: dict | list | bytes):

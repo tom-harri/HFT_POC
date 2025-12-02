@@ -108,24 +108,24 @@ CREATE TABLE l2_trades (
 -- 3. YOUR ORDERS & FILLS 
 -- =============================================================================
 CREATE TABLE orders (
-    order_id                LONG,                                        -- exchange's numeric orderId
-    client_order_id         STRING,                                      -- your custom tag (UUID, text, strategy ID, etc.)
-    ts_submitted            TIMESTAMP,                                   -- when YOUR system sent the order
-    ts_exchange_received    TIMESTAMP,                                   -- exchange ACK timestamp (if provided)
-    ts_first_fill           TIMESTAMP,                                   -- first fill timestamp
-    ts_fully_filled         TIMESTAMP,                                   -- fully filled timestamp
-    ts_cancelled            TIMESTAMP,                                   -- cancellation timestamp
+    order_id                LONG,
+    client_order_id         STRING,
+    ts_submitted            TIMESTAMP NOT NULL,          -- THIS IS REQUIRED
+    ts_exchange_received    TIMESTAMP,
+    ts_first_fill           TIMESTAMP,
+    ts_fully_filled         TIMESTAMP,
+    ts_cancelled            TIMESTAMP,
     asset_class             SYMBOL CAPACITY 32 INDEX,
     exchange                SYMBOL INDEX,
     asset                   SYMBOL INDEX,
-    side                    SYMBOL CAPACITY 8,                           -- 'buy' or 'sell'
-    type                    SYMBOL CAPACITY 16,                          -- 'limit','market','post-only', etc.
+    side                    SYMBOL CAPACITY 8,
+    type                    SYMBOL CAPACITY 16,
     price                   DOUBLE,
-    size                    DOUBLE,                                      -- original order size
-    filled_size             DOUBLE,                                      -- cumulative filled size
-    status                  SYMBOL CAPACITY 16,                          -- 'new','partial','filled','cancelled','rejected'
-    latency_gateway_us      INT,                                         -- your machine → exchange gateway (µs)
-    latency_fill_us         INT                                          -- ts_submitted → ts_first_fill (µs)
+    size                    DOUBLE,
+    filled_size             DOUBLE,
+    status                  SYMBOL CAPACITY 16,
+    latency_gateway_us      INT,
+    latency_fill_us         INT
 ) TIMESTAMP(ts_submitted) PARTITION BY DAY WAL;
 
 
@@ -194,7 +194,7 @@ CREATE TABLE trade_log (
 -- 7. DAILY PERFORMANCE SUMMARY 
 -- =============================================================================
 CREATE TABLE performance_daily (
-    day               DATE,
+    day               TIMESTAMP,                          -- must be TIMESTAMP
     asset_class       SYMBOL CAPACITY 32 INDEX,
     asset             SYMBOL INDEX,
     pnl_usd           DOUBLE,
@@ -204,8 +204,10 @@ CREATE TABLE performance_daily (
     win_rate          DOUBLE,
     trades            LONG,
     volume_usd        DOUBLE
-) TIMESTAMP(day) PARTITION BY MONTH;
-
+) TIMESTAMP(day) 
+  PARTITION BY MONTH 
+  WAL
+  DEDUP UPSERT KEYS(day, asset_class, asset);  
 
 -- =============================================================================
 -- 8. SYSTEM HEARTBEAT & LATENCY (proof of tick-to-trade)
@@ -227,22 +229,25 @@ CREATE TABLE system_heartbeat (
 -- =============================================================================
 CREATE TABLE l2_features_daily AS (
     SELECT
-        date_trunc('day', ts) AS day,
+        date_trunc('day', ts)                                      AS day,
         asset_class,
         asset,
-        avg(micro_price_deviation)          AS mpd_avg,
-        percentile(micro_price_deviation,0.95) AS mpd_p95,
-        avg(wvi_lambda015)                  AS wvi_avg,
-        avg(vwad_asym_50)                   AS vwad50_avg,
-        avg(price_impact_500k_bid)          AS impact500k_avg,
-        avg(depth_usd_50bps_bid)            AS depth50bps_avg,
-        avg(quote_flicker_hz)               AS flicker_avg,
-        stddev(mid_price)                   AS vol_1d,
-        sin(2*3.1415926535*hour(ts)/24)     AS tod_sin,
-        cos(2*3.1415926535*hour(ts)/24)     AS tod_cos
+        avg(micro_price_deviation)                                 AS mpd_avg,
+        approx_percentile(micro_price_deviation, 0.95)             AS mpd_p95,  -- default precision=3
+        avg(wvi_lambda015)                                         AS wvi_avg,
+        avg(vwad_asym_50)                                          AS vwad50_avg,
+        avg(price_impact_500k_bid)                                 AS impact500k_avg,
+        avg(depth_usd_50bps_bid)                                   AS depth50bps_avg,
+        avg(quote_flicker_hz)                                      AS flicker_avg,
+        stddev(mid_price)                                          AS vol_1d,
+        sin(2 * 3.1415926535 * hour(ts) / 24.0)                    AS tod_sin,
+        cos(2 * 3.1415926535 * hour(ts) / 24.0)                    AS tod_cos
     FROM l2_orderbook
     SAMPLE BY 1d ALIGN TO CALENDAR
-) TIMESTAMP(day) PARTITION BY MONTH;
+) TIMESTAMP(day)
+  PARTITION BY MONTH
+  WAL
+  DEDUP UPSERT KEYS(day, asset_class, asset);
 
 
 -- =============================================================================
