@@ -1,8 +1,26 @@
+# C:\Users\t\hft_poc\hft_poc\docker-compose.yml
+version: "3.9"
+
 services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --save "" --appendonly no
+    ports:
+      - "6379:6379"
+
   questdb:
     image: questdb/questdb:latest
-    ports: [9000:9000, 9009:9009]
+    ports:
+      - "9000:9000"
+      - "9009:9009"
+    environment:
+      - QDB_JVM_HEAP_SIZE=4g
+
   grafana:
     image: grafana/grafana:latest
-    ports: [3000:3000]
-    depends_on: [questdb]
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - questdb
